@@ -123,6 +123,14 @@
 			Saving a bathing water keeps it in your own browser's storage so it can be shown on the
 			homepage. The list never leaves your device, and clearing your browsing data removes it.
 		</p>
+		<p id="alerts">
+			If you ask for email alerts, we store your email address, the bathing water you chose and
+			whether you have confirmed. Nothing else. It is used only to send those alerts, through
+			Cloudflare's email service, and only after you press the link in the confirmation email. An
+			unconfirmed sign-up deletes itself after 48 hours, and the link in every alert deletes your
+			address for that bathing water. To have every sign-up removed at once, email
+			<a href="mailto:hello@isitsafetoswim.com">hello@isitsafetoswim.com</a>.
+		</p>
 	</section>
 
 	<SupportNote variant="full" />

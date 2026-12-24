@@ -140,7 +140,11 @@ async function loadThamesDischarges(signal?: AbortSignal): Promise<LocatedDischa
 			return located;
 		} catch (err) {
 			console.warn(`[thames] discharge fetch failed: ${(err as Error).message}`);
-			return cache?.located ?? [];
+			// With no earlier snapshot, reject rather than report no discharges: page
+			// callers settle it to [], and the alert run must see a feed it could not
+			// ask, not a clean one. A cron run often lands on a fresh isolate.
+			if (!cache) throw err;
+			return cache.located;
 		} finally {
 			inflight = null;
 		}

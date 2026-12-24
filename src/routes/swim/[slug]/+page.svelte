@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fade, slide } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
+	import AlertSignup from '#lib/components/AlertSignup.svelte';
 	import ClassificationHistory from '#lib/components/ClassificationHistory.svelte';
 	import DischargeList from '#lib/components/DischargeList.svelte';
 	import FactorList from '#lib/components/FactorList.svelte';
@@ -303,6 +304,11 @@
 					<FactorList factors={live.verdict.factors} />
 				</div>
 			{/key}
+		</section>
+
+		<section class="block" aria-labelledby="alerts">
+			<h2 id="alerts">Get an email if it turns to No</h2>
+			<AlertSignup id={location.id} name={location.name} />
 		</section>
 
 		{#if !inSeason}

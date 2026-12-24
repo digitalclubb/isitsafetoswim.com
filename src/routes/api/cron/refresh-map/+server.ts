@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { notifyChanges } from '#lib/alerts/notify.ts';
 import { computeMapColours } from '#lib/map/compute.ts';
 import { writeColours, writeRainfall, writeSpills } from '#lib/map/kv.ts';
 import { CRON_SECRET } from '$app/env/private';
@@ -18,7 +19,7 @@ export const GET: RequestHandler = async ({ request }) => {
 	}
 
 	const now = new Date();
-	const { blob, spills, rainfall, computed, skipped, total } = await computeMapColours(
+	const { blob, spills, rainfall, computed, skipped, total, feedFailed } = await computeMapColours(
 		now,
 		request.signal
 	);
@@ -55,6 +56,10 @@ export const GET: RequestHandler = async ({ request }) => {
 	// rather than a mostly-empty one.
 	await writeColours(blob);
 	await writeSpills({ generatedAt: blob.generatedAt, spills });
+
+	// Alerts read the snapshot just written, and only after it is safely
+	// stored: a failure here must never cost the map its refresh.
+	const alerts = await notifyChanges(blob, feedFailed).catch(() => null);
 	return Response.json({
 		ok: true,
 		generatedAt: blob.generatedAt,
@@ -62,6 +67,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		skipped,
 		total,
 		spills: spills.length,
-		rainfallWritten
+		rainfallWritten,
+		alerts
 	});
 };

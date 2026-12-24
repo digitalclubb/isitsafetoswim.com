@@ -8,7 +8,17 @@
 	// The map cron computes the whole catalogue in one invocation, past the
 	// default 30s CPU. Its ~1,500 fetches fit the Paid default of 10,000.
 	"limits": { "cpu_ms": 120000 },
-	"kv_namespaces": [{ "binding": "MAP_KV", "id": "e4dd20a28e7743aa8b1015ce4c00b063" }],
+	"kv_namespaces": [
+		{ "binding": "MAP_KV", "id": "e4dd20a28e7743aa8b1015ce4c00b063" },
+		// Alert subscribers: email addresses, kept apart from the map cache.
+		{ "binding": "ALERTS_KV", "id": "a5f7173512634b898b1b393fc8c3c74d" }
+	],
+	// Status-change alerts. The sender is pinned so no code path can send as
+	// any other address on the domain.
+	"send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["alerts@isitsafetoswim.com"] }],
+	// Per-IP throttle on the alert sign-up form, so it cannot be used to fire
+	// confirmation emails at strangers. Approximate and per data centre.
+	"ratelimits": [{ "name": "ALERT_SIGNUP_LIMIT", "namespace_id": "4201", "simple": { "limit": 5, "period": 60 } }],
 	"observability": { "enabled": true },
 	"routes": [{ "pattern": "isitsafetoswim.com", "custom_domain": true }],
 	// Off so there is no duplicate content on *.workers.dev.

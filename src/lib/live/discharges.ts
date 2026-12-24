@@ -283,12 +283,10 @@ export async function fetchRecentDischarges(
 	const box = bbox(centre, 10_000);
 	const where = encodeURIComponent('1=1');
 	const url = `${endpoint}?where=${where}&outFields=*&f=geojson&outSR=4326&geometry=${box.minLon},${box.minLat},${box.maxLon},${box.maxLat}&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects`;
-	let body: FeatureCollection;
-	try {
-		body = await fetchJson<FeatureCollection>(url, { signal });
-	} catch {
-		return [];
-	}
+	// A failed fetch rejects rather than returning no events. Every page caller
+	// settles it to [] already; the colour run needs to tell "no discharges"
+	// from "could not ask", or a feed outage reads as an all-clear email.
+	const body = await fetchJson<FeatureCollection>(url, { signal });
 	const events: DischargeEvent[] = [];
 	const horizon = Date.now() - 48 * 60 * 60 * 1000;
 	for (const feature of body.features ?? []) {

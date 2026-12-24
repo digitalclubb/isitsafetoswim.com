@@ -16,7 +16,11 @@
 	// is hidden, so a page running it must never show a /near URL: it is not
 	// loaded on a /near landing, and every way into /near is a full page load.
 	// near/+layout.svelte keeps the path out of the referrer on the way back out.
-	if (browser && !location.pathname.startsWith('/near')) {
+	// /alerts is held to the same rule: its confirm and unsubscribe links carry
+	// the secret that controls a reader's subscription.
+	const isPrivate = (path: string) => path.startsWith('/near') || path.startsWith('/alerts');
+
+	if (browser && !isPrivate(location.pathname)) {
 		const beacon = document.createElement('script');
 		beacon.defer = true;
 		beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
@@ -28,8 +32,9 @@
 		const to = navigation.to?.url;
 		if (
 			navigation.type !== 'leave' &&
-			to?.pathname.startsWith('/near') &&
-			!location.pathname.startsWith('/near')
+			to &&
+			isPrivate(to.pathname) &&
+			!isPrivate(location.pathname)
 		) {
 			navigation.cancel();
 			location.assign(to.href);

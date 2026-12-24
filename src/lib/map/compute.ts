@@ -17,7 +17,13 @@ import type { MapColours, RainfallBlob, Spill } from './types';
 const CONCURRENCY = 8;
 const RETRY_PAUSE_MS = 3000;
 
-type Computed = { id: string; verdict: Verdict; discharges: DischargeEvent[] } | null;
+type Computed = {
+	id: string;
+	verdict: Verdict;
+	discharges: DischargeEvent[];
+	/** The storm-overflow feed did not answer, so the verdict may be missing a No. */
+	feedFailed: boolean;
+} | null;
 
 export interface ComputeResult {
 	blob: MapColours;
@@ -27,6 +33,8 @@ export interface ComputeResult {
 	computed: number;
 	skipped: number;
 	total: number;
+	/** Ids whose discharge feed failed this run. The map still shows them; alerts hold. */
+	feedFailed: string[];
 }
 
 // The cached profile when we have one, otherwise a classification-only fallback
@@ -53,10 +61,14 @@ async function computeOne(
 	signal?: AbortSignal
 ): Promise<Computed> {
 	try {
-		const recentDischarges = await fetchRecentDischarges(location, signal).catch(() => []);
+		let feedFailed = false;
+		const recentDischarges = await fetchRecentDischarges(location, signal).catch(() => {
+			feedFailed = true;
+			return [];
+		});
 		const verdict = deriveVerdict(location, profile, recentDischarges, rainfall24hMm, now);
 		if (verdict.dataAge === 'unavailable') return null;
-		return { id: location.id, verdict: verdict.verdict, discharges: recentDischarges };
+		return { id: location.id, verdict: verdict.verdict, discharges: recentDischarges, feedFailed };
 	} catch {
 		return null;
 	}
@@ -136,6 +148,7 @@ export async function computeMapColours(now: Date, signal?: AbortSignal): Promis
 		rainfall: useBatch ? batch : null,
 		computed: usable.length,
 		skipped: locations.length - usable.length,
-		total: locations.length
+		total: locations.length,
+		feedFailed: usable.filter((r) => r.feedFailed).map((r) => r.id)
 	};
 }
