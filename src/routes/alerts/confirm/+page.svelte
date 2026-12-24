@@ -11,7 +11,7 @@
 {#if form?.done}
 	<h1>Alerts are on</h1>
 	<p>
-		We will email you when today's verdict for {form.name} turns to No, and again when it clears.
+		We will email you when today's verdict for {form.name} turns to No or clears.
 		Every email has a link to stop them.
 	</p>
 	<p><a href={`/swim/${form.slug}`}>Back to {form.name}</a></p>
@@ -27,7 +27,7 @@
 	<p>You are already signed up for {data.name}.</p>
 {:else}
 	<h1>Confirm alerts for {data.name}</h1>
-	<p>Press the button to start getting emails when today's verdict for {data.name} turns to No.</p>
+	<p>Press the button to start getting emails when today's verdict for {data.name} turns to No or clears.</p>
 	<form method="post">
 		<input type="hidden" name="b" value={data.ref.b} />
 		<input type="hidden" name="s" value={data.ref.s} />

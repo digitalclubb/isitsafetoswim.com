@@ -307,7 +307,9 @@
 		</section>
 
 		<section class="block" aria-labelledby="alerts">
-			<h2 id="alerts">Get an email if it turns to No</h2>
+			<h2 id="alerts">
+				{live.verdict.verdict === 'no' ? 'Get an email when this clears' : 'Get an email if it turns to No'}
+			</h2>
 			<AlertSignup id={location.id} name={location.name} />
 		</section>
 

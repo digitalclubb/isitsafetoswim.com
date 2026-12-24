@@ -5,8 +5,8 @@
 <!-- A plain POST to /alerts, so it works without JavaScript and the page it
      sits on stays cacheable. -->
 <p class="intro">
-	We will email you if today's verdict for {name} turns to No, and again when it clears. Your
-	address is used for nothing else and every email has a link to stop them.
+	We will email you whenever today's verdict for {name} turns to No or clears. Your address is
+	used for nothing else and every email has a link to stop them.
 </p>
 <form method="post" action="/alerts">
 	<input type="hidden" name="b" value={id} />
