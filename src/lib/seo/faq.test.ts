@@ -25,6 +25,7 @@ function base(): LiveLocationData {
 		rainfall24hMm: 0,
 		sampleHistory: [],
 		seaTemperatureC: null,
+		seaTemperatureWeek: [],
 		tide: null,
 		verdict: {
 			verdict: 'yes',

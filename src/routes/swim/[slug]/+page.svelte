@@ -338,7 +338,7 @@
 		{#if seaTemperatureC != null}
 			<section class="block" aria-labelledby="temperature">
 				<h2 id="temperature" class="muted-h">Water temperature</h2>
-				<WaterTemperature celsius={seaTemperatureC} />
+				<WaterTemperature celsius={seaTemperatureC} week={live.seaTemperatureWeek} />
 			</section>
 		{/if}
 

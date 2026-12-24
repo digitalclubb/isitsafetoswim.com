@@ -12,7 +12,7 @@ import { fetchRecentDischarges, hasDischargeFeed, isThamesWater, operatorMap } f
 import { fetchSampleHistory } from './history';
 import { fetchProfile, type ProfileFetchResult } from './profile';
 import { fetchRainfall24h } from './rainfall';
-import { fetchSeaTemperature } from './temperature';
+import { fetchSeaTemperature, type SeaTemperature } from './temperature';
 import { fetchTide } from './tides';
 
 type Profile = Awaited<ReturnType<typeof fetchProfile>>;
@@ -67,7 +67,7 @@ function assemble(
 	recentDischarges: DischargeEvent[],
 	rainfall24hMm: number | null,
 	sampleHistory: RecentSample[],
-	seaTemperatureC: number | null,
+	temperature: SeaTemperature | null,
 	tide: TideInfo | null,
 	now: Date
 ): LiveLocationData {
@@ -88,7 +88,8 @@ function assemble(
 		dischargeMap: operatorMap(location.sewerageUndertaker),
 		rainfall24hMm,
 		sampleHistory,
-		seaTemperatureC,
+		seaTemperatureC: temperature?.current ?? null,
+		seaTemperatureWeek: temperature?.week ?? [],
 		tide,
 		verdict: deriveVerdict(location, profile, recentDischarges, rainfall24hMm, now),
 		attribution: attributionFor(location.country, overflowSource)

@@ -23,6 +23,7 @@ function live(country: Country, partial: Partial<LiveLocationData> = {}): LiveLo
 		rainfall24hMm: null,
 		sampleHistory: [],
 		seaTemperatureC: null,
+		seaTemperatureWeek: [],
 		tide: null,
 		verdict: {
 			verdict: 'caution',

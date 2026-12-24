@@ -95,6 +95,12 @@ export interface TideEvent {
 	heightM: number;
 }
 
+/** One day's mean modelled sea surface temperature, keyed by London date. */
+export interface SeaTemperatureDay {
+	date: string;
+	celsius: number;
+}
+
 export interface TideInfo {
 	/** Turning points from now onwards, soonest first. */
 	events: TideEvent[];
@@ -150,6 +156,8 @@ export interface LiveLocationData {
 	rainfall24hMm: number | null;
 	sampleHistory: RecentSample[];
 	seaTemperatureC: number | null;
+	/** Oldest first, ending today. Empty when there is no usable series. */
+	seaTemperatureWeek: SeaTemperatureDay[];
 	tide: TideInfo | null;
 	verdict: VerdictResult;
 	attribution: string[];
