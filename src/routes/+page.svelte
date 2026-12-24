@@ -64,10 +64,6 @@
 		<h1>
 			<span class="serif-large">Is it safe to swim<span class="punct">?</span></span>
 		</h1>
-		<p class="lede">
-			A live answer for every designated bathing water in the UK, combining official
-			classifications, the latest samples and real-time sewage discharge data.
-		</p>
 
 		<div class="finder">
 			<SearchBox locations={data.searchIndex} />
@@ -78,6 +74,11 @@
 			</div>
 			<NearMeButton />
 		</div>
+
+		<p class="lede">
+			A live answer for every designated bathing water in the UK, combining official
+			classifications, the latest samples and real-time sewage discharge data.
+		</p>
 
 		<ul class="quick-links">
 			<li>
@@ -220,7 +221,7 @@
 		line-height: 1.45;
 		max-width: 56ch;
 		color: var(--ink-soft);
-		margin: 0 0 var(--space-7);
+		margin: var(--space-6) 0 0;
 	}
 
 	.finder {

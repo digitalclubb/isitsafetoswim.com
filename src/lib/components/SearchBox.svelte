@@ -2,10 +2,12 @@
 	import { goto } from '$app/navigation';
 	import { normalisePostcode } from '#lib/data/postcode.ts';
 	import type { SearchLocation } from '#lib/data/search-index.ts';
+	import { verdictLabel } from '#lib/map/colours.ts';
+	import { loadTodayVerdicts, today } from '#lib/map/today.svelte.ts';
 
 	let {
 		locations,
-		placeholder = 'Search a beach, town or postcode'
+		placeholder = 'Beach, town or postcode'
 	}: { locations: readonly SearchLocation[]; placeholder?: string } = $props();
 
 	let query = $state('');
@@ -43,6 +45,16 @@
 		return scored.slice(0, 8).map((r) => r.loc);
 	});
 
+	// Quiet while a postcode is half typed ("BN2 1"), which matches nothing yet
+	// and is not a mistake.
+	let noMatch = $derived(
+		focused &&
+			query.trim().length >= 2 &&
+			!postcode &&
+			!/^[A-Z]{1,2}\d/i.test(query.trim()) &&
+			results.length === 0
+	);
+
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'Enter') {
 			e.preventDefault();
@@ -75,7 +87,12 @@
 		spellcheck="false"
 		bind:value={query}
 		onkeydown={handleKeydown}
-		onfocus={() => (focused = true)}
+		onfocus={() => {
+			focused = true;
+			// Today's verdicts for the suggestions, the same snapshot the map and
+			// the cards read, fetched only once someone starts to search.
+			loadTodayVerdicts();
+		}}
 		onblur={(e) => {
 			if (!isInsideContainer(e.relatedTarget, containerRef)) focused = false;
 		}}
@@ -110,12 +127,24 @@
 						data-sveltekit-preload-code="tap"
 					>
 						<span class="loc-name">{loc.name}</span>
+						{#if today.colours[loc.id]}
+							<span class="badge" data-tone={today.colours[loc.id]}
+								><span class="sr-only">Verdict today: </span>{verdictLabel(today.colours[loc.id])}</span
+							>
+						{/if}
 						<span class="loc-meta">{loc.region ? `${loc.region} · ` : ''}{loc.country}</span>
 					</a>
 				</li>
 			{/each}
 		</ul>
 	{/if}
+
+	<!-- Always in the DOM: a live region inserted with its text already in it
+	     is usually not announced. -->
+	<p class="empty" role="status">
+		{#if noMatch}No bathing water or council area matches that. Try a postcode or a county
+			such as Cornwall.{/if}
+	</p>
 
 	{#if focused && postcode && results.length === 0}
 		<a class="postcode-cta" href={`/near/${postcode}`} data-sveltekit-preload-data="hover">
@@ -176,9 +205,10 @@
 		width: 100%;
 		text-align: left;
 		padding: var(--space-3) var(--space-4);
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
+		gap: 2px var(--space-3);
 		border-radius: var(--radius);
 		cursor: pointer;
 		color: var(--ink);
@@ -202,9 +232,57 @@
 	}
 
 	.loc-meta {
+		grid-column: 1 / -1;
 		font-size: var(--text-sm);
 		color: var(--ink-soft);
 	}
+
+	/* Same treatment as the verdict badge on location cards. */
+	.badge {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		padding: 2px var(--space-2);
+		border-radius: 999px;
+		background: var(--surface-sunken);
+		color: var(--ink-soft);
+	}
+
+	.badge[data-tone='yes'] {
+		background: var(--yes-soft);
+		color: var(--yes);
+	}
+
+	.badge[data-tone='caution'] {
+		background: var(--caution-soft);
+		color: var(--caution);
+	}
+
+	.badge[data-tone='no'] {
+		background: var(--no-soft);
+		color: var(--no);
+	}
+
+	.empty {
+		position: absolute;
+		top: calc(100% + 4px);
+		left: 0;
+		right: 0;
+		margin: 0;
+		padding: var(--space-3) var(--space-4);
+		background: var(--surface);
+		border: var(--rule-weight) solid var(--rule-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-card);
+		font-size: var(--text-base);
+		color: var(--ink-soft);
+		z-index: 10;
+	}
+	.empty:empty {
+		display: none;
+	}
+
 
 	.postcode-cta {
 		position: absolute;
