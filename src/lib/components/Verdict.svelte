@@ -18,8 +18,9 @@
 	} = $props();
 
 	// The verdict is water quality only, so a clean beach in December reads
-	// "Yes" beside 8°C water. The reading goes into the safety panel rather than
-	// the verdict, so the map and the page still agree on the answer.
+	// "Yes" beside 8°C water. The temperature is stated as a fact under it, not
+	// as advice to stay out, which read as the page hedging its own Yes. The
+	// advice itself is in the temperature section it links to.
 	let coldBand = $derived.by(() => {
 		if (seaTemperatureC == null) return null;
 		const band = seaTemperatureBand(seaTemperatureC);
@@ -56,17 +57,15 @@
 		<span class="reason">{verdict.reason}</span>
 	</p>
 
+	{#if coldBand && seaTemperatureC != null}
+		<p class="sea">
+			<a href="#temperature">Sea about {seaTemperatureC.toFixed(1)}°C</a>, {coldBand.label.toLowerCase()}.
+		</p>
+	{/if}
+
 	<p class="safety">
-		<strong>Water quality only</strong>
-		This says nothing about tides, rip currents, cold-water shock or lifeguard cover. Cold water and
-		currents are dangerous even when the water is clean. Read the local signs before you go in.
-		<a href="/about#cannot-tell-you">What we cannot tell you</a>.
-		{#if coldBand && seaTemperatureC != null}
-			<span class="cold">
-				<a href="#temperature">The sea is about {seaTemperatureC.toFixed(1)}°C</a>, which is
-				{coldBand.label.toLowerCase()}. {coldBand.note}
-			</span>
-		{/if}
+		<strong>Water quality only.</strong> Not tides, currents, cold water or lifeguard cover. Read the
+		local signs before you go in. <a href="/about#cannot-tell-you">What we cannot tell you</a>.
 	</p>
 
 	<div class="rule" aria-hidden="true"></div>
@@ -158,59 +157,65 @@
 
 	.headline {
 		font-family: var(--font-serif);
-		font-size: clamp(var(--text-2xl), 6vw, var(--text-4xl));
-		line-height: 1.04;
-		letter-spacing: -0.02em;
 		margin: 0;
-		text-indent: -0.1em;
 		font-feature-settings: 'kern' 1, 'liga' 1;
-		hanging-punctuation: first;
 	}
 
+	/* The verdict word outranks everything on the page, the beach name
+	   included, and the reason sits a tier below it, so a long reason can no
+	   longer bury the answer. */
 	.headline strong {
+		display: block;
 		color: var(--tone-color);
 		font-weight: 700;
-		margin-right: 0.18em;
+		font-size: clamp(var(--text-3xl), 14vw, 5.5rem);
+		line-height: 0.95;
+		letter-spacing: -0.03em;
+		text-indent: -0.04em;
 	}
 
 	.reason {
+		display: block;
+		margin-top: var(--space-3);
 		color: var(--ink);
 		font-weight: 400;
+		font-size: clamp(var(--text-xl), 4vw, var(--text-2xl));
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		max-width: 30ch;
+		text-wrap: pretty;
 	}
 
-	/* Deliberately not tinted with --tone-color. On a Yes verdict a green
-	   panel reads as more reassurance, and this line exists to say the
-	   opposite of whatever the verdict says. */
-	.safety {
+	.sea {
 		margin: var(--space-5) 0 0;
-		padding: var(--space-4);
-		background: var(--surface-sunken);
-		/* The fill alone does not lift in dark mode, where --surface-sunken sits
-		   darker than the page, so the panel carries its own edge as well. */
-		border: var(--rule-weight) solid var(--rule);
-		border-left: 4px solid var(--ink);
 		font-family: var(--font-sans);
 		font-size: var(--text-base);
-		line-height: 1.5;
+		font-weight: 600;
 		color: var(--ink);
+	}
+
+	.sea a {
+		color: inherit;
+	}
+
+	/* Deliberately not tinted with --tone-color: on a Yes a green note reads
+	   as more reassurance, and this line exists to limit what the verdict
+	   claims. */
+	.safety {
+		margin: var(--space-4) 0 0;
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-soft);
+		max-width: 60ch;
 	}
 
 	.safety strong {
-		display: block;
-		font-size: var(--text-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		margin-bottom: var(--space-2);
+		color: var(--ink);
 	}
 
 	.safety a {
 		color: inherit;
-	}
-
-	.cold {
-		display: block;
-		margin-top: var(--space-2);
-		font-weight: 600;
 	}
 
 	.rule {
