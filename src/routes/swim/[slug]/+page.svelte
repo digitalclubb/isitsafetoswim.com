@@ -117,10 +117,14 @@
 		londonClock(live.verdict.fetchedAt) &&
 			`${londonClock(live.verdict.fetchedAt)} on ${londonDayAndMonth(live.verdict.fetchedAt)}`
 	);
+	// The figure is what wins the click on "X sea temperature", the demand that
+	// grows as the water gets colder. It goes after the name, so on a long
+	// verdict it is the part Google cuts rather than the name.
+	let seaLabel = $derived(seaTemperatureC != null ? ` Sea ${seaTemperatureC.toFixed(1)}°C.` : '');
 	let metaDescription = $derived(
 		checkedLabel
-			? `Checked ${checkedLabel}. ${verdictSentence} Live sewage alerts and bacteria readings for ${location.name}.`
-			: verdictSentence
+			? `Checked ${checkedLabel}. ${verdictSentence} Live sewage alerts and bacteria readings for ${location.name}.${seaLabel}`
+			: `${verdictSentence}${seaLabel}`
 	);
 
 	// Built server-side from the same payload as the verdict, and suppressed
@@ -286,6 +290,7 @@
 			locationName={location.name}
 			country={location.country}
 			region={location.region}
+			{seaTemperatureC}
 		/>
 
 		<section class="block" aria-labelledby="why">

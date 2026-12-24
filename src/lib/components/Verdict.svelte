@@ -1,18 +1,30 @@
 <script lang="ts">
 	import type { VerdictResult } from '#lib/data/types.ts';
+	import { seaTemperatureBand } from '#lib/live/temperature.ts';
 	import { londonClock, londonDate, londonIsoDate, londonIsoDateTime } from '#lib/util/time.ts';
 
 	let {
 		verdict,
 		locationName,
 		country,
-		region
+		region,
+		seaTemperatureC = null
 	}: {
 		verdict: VerdictResult;
 		locationName: string;
 		country: string;
 		region?: string;
+		seaTemperatureC?: number | null;
 	} = $props();
+
+	// The verdict is water quality only, so a clean beach in December reads
+	// "Yes" beside 8°C water. The reading goes into the safety panel rather than
+	// the verdict, so the map and the page still agree on the answer.
+	let coldBand = $derived.by(() => {
+		if (seaTemperatureC == null) return null;
+		const band = seaTemperatureBand(seaTemperatureC);
+		return band.note ? band : null;
+	});
 
 	let tone = $derived(
 		verdict.verdict === 'yes' ? 'yes' : verdict.verdict === 'caution' ? 'caution' : 'no'
@@ -46,9 +58,15 @@
 
 	<p class="safety">
 		<strong>Water quality only</strong>
-		This says nothing about tides, rip currents, cold water shock or lifeguard cover. Cold water and
+		This says nothing about tides, rip currents, cold-water shock or lifeguard cover. Cold water and
 		currents are dangerous even when the water is clean. Read the local signs before you go in.
 		<a href="/about#cannot-tell-you">What we cannot tell you</a>.
+		{#if coldBand && seaTemperatureC != null}
+			<span class="cold">
+				<a href="#temperature">The sea is about {seaTemperatureC.toFixed(1)}°C</a>, which is
+				{coldBand.label.toLowerCase()}. {coldBand.note}
+			</span>
+		{/if}
 	</p>
 
 	<div class="rule" aria-hidden="true"></div>
@@ -187,6 +205,12 @@
 
 	.safety a {
 		color: inherit;
+	}
+
+	.cold {
+		display: block;
+		margin-top: var(--space-2);
+		font-weight: 600;
 	}
 
 	.rule {

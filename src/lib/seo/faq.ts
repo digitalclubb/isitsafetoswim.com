@@ -1,17 +1,19 @@
 import { classificationChange } from '#lib/data/rating.ts';
 import type { LiveLocationData, RecentSample } from '#lib/data/types.ts';
+import { seaTemperatureBand } from '#lib/live/temperature.ts';
 import { joinList } from '#lib/util/text.ts';
 import { londonFullDate } from '#lib/util/time.ts';
 import { isUnconfirmedOngoing, SAMPLE_CURRENT_DAYS } from '#lib/verdict/engine.ts';
 
 /**
- * The three questions the location page answers in the words search uses.
- * Roughly half the demand behind these pages is phrased "X water quality", a
- * fifth "is X safe to swim" and a fourteenth "can you swim at X", so the page
- * answers all three rather than only the one its title asks.
+ * The questions the location page answers in the words search uses. Roughly
+ * half the demand behind these pages is phrased "X water quality", a fifth "is
+ * X safe to swim" and a fourteenth "can you swim at X", so the page answers all
+ * three rather than only the one its title asks. A fourth, the sea temperature,
+ * is asked wherever there is a reading.
  *
  * Pure, and separate from the component, because every answer here is a claim
- * about water quality that also ships as FAQPage JSON-LD. The branches that
+ * that also ships as FAQPage JSON-LD. The branches that
  * must never overclaim are the ones worth testing.
  */
 export interface FaqItem {
@@ -123,9 +125,29 @@ function sampledAndRated(live: LiveLocationData): string {
 		: 'it is sampled and rated every season';
 }
 
+/**
+ * Asked only where there is a reading: inland sites are off the marine grid,
+ * and a fetch failure is not the sea having no temperature. Worded as a model
+ * rather than a measurement, because Open-Meteo's grid cell sits offshore.
+ */
+function temperatureItem(live: LiveLocationData): FaqItem | null {
+	const celsius = live.seaTemperatureC;
+	if (celsius == null) return null;
+	const band = seaTemperatureBand(celsius);
+	const note = band.note ? ` ${band.note}` : '';
+	// Dated, because FAQPage text can be shown long after the page was cached.
+	const when = londonFullDate(live.verdict.fetchedAt);
+	const checked = when ? `when checked on ${when}` : 'when the page was checked';
+	return {
+		question: `What is the sea temperature at ${live.location.name}?`,
+		answer: `About ${celsius.toFixed(1)}°C, which is ${band.label.toLowerCase()}.${note} This is the modelled sea surface temperature ${checked}, not a reading taken at the beach.`
+	};
+}
+
 export function buildFaq(live: LiveLocationData): FaqItem[] {
 	const name = live.location.name;
 	const now = new Date(live.verdict.fetchedAt);
+	const temperature = temperatureItem(live);
 
 	return [
 		{
@@ -139,6 +161,7 @@ export function buildFaq(live: LiveLocationData): FaqItem[] {
 		{
 			question: `Has there been sewage at ${name} recently?`,
 			answer: sewageAnswer(live)
-		}
+		},
+		...(temperature ? [temperature] : [])
 	];
 }

@@ -169,6 +169,19 @@ describe('buildFaq', () => {
 		]);
 	});
 
+	it('asks the sea temperature only when there is a reading', () => {
+		expect(buildFaq(live())).toHaveLength(3);
+		const item = buildFaq(live({ seaTemperatureC: 8.44 }))[3];
+		expect(item.question).toBe('What is the sea temperature at Somewhere?');
+		expect(item.answer).toMatch(/^About 8\.4°C, which is very cold\. High cold-water shock risk\./);
+		expect(item.answer).toContain('modelled sea surface temperature when checked on 15 July 2026');
+	});
+
+	it('adds no shock warning to warm water', () => {
+		const answer = buildFaq(live({ seaTemperatureC: 19 }))[3].answer;
+		expect(answer).toMatch(/^About 19\.0°C, which is mild\. This is the modelled/);
+	});
+
 	it('gives every question a non-empty answer', () => {
 		for (const item of buildFaq(live({ hasDischargeFeed: false, classification: 'Unknown' }))) {
 			expect(item.answer.trim().length).toBeGreaterThan(0);
