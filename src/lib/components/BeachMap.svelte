@@ -313,4 +313,10 @@
 	:global(.maplibregl-popup-anchor-right .maplibregl-popup-tip) {
 		border-left-color: var(--surface);
 	}
+
+	/* MapLibre's 29px zoom buttons are hard to hit with a thumb. */
+	:global(.maplibregl-ctrl-group button) {
+		width: 44px;
+		height: 44px;
+	}
 </style>
