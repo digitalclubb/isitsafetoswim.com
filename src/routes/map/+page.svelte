@@ -91,23 +91,6 @@
 			</p>
 		</header>
 
-		<BeachMap points={data.points} {colours} {userLocation} />
-
-		<ul class="legend" aria-label="What the colours mean">
-			{#each VERDICT_LEGEND as item (item.verdict)}
-				<li>
-					<span class="dot" style={`background:${item.hex}`} aria-hidden="true"></span>
-					<span><strong>{item.label}</strong> {item.meaning}</span>
-				</li>
-			{/each}
-			<li>
-				<span class="dot" style={`background:${UNKNOWN_HEX}`} aria-hidden="true"></span>
-				<span><strong>Grey</strong> No verdict for today yet</span>
-			</li>
-		</ul>
-
-		<p class="more"><a href="/spills">See sewage spills happening now →</a></p>
-
 		<div class="locate">
 			<button type="button" onclick={locate} disabled={busy}>
 				{busy ? 'Finding your location' : 'Use my location'}
@@ -151,9 +134,34 @@
 					> or search by name from the <a href="/">home page</a>.
 				</p>
 			{:else if status === 'error'}
-				<p class="muted">{errorMsg} You can still pan the map above.</p>
+				<p class="muted">{errorMsg} You can still pan the map below.</p>
 			{/if}
 		</div>
+
+		<BeachMap points={data.points} {colours} {userLocation} />
+
+		<ul class="legend" aria-label="What the colours mean">
+			{#each VERDICT_LEGEND as item (item.verdict)}
+				<li>
+					<span class="dot" style={`background:${item.hex}`} aria-hidden="true"></span>
+					<span><strong>{item.label}</strong> {item.meaning}</span>
+				</li>
+			{/each}
+			<li>
+				<span class="dot" style={`background:${UNKNOWN_HEX}`} aria-hidden="true"></span>
+				<span><strong>Grey</strong> No verdict for today yet</span>
+			</li>
+			<li>
+				<span class="ring" style={`border-color:${verdictHex('no')}`} aria-hidden="true"></span>
+				<span>
+					<strong>Larger circles</strong> group several beaches and take the most common colour
+					among them. A red ring means at least one is No. Tap to zoom in.
+				</span>
+			</li>
+		</ul>
+
+		<p class="more"><a href="/spills">See sewage spills happening now →</a></p>
+
 	</div>
 </article>
 
@@ -198,6 +206,14 @@
 		gap: var(--space-2);
 	}
 
+	.ring {
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		border: 3px solid;
+		flex: none;
+	}
+
 	.more {
 		margin: var(--space-4) 0 0;
 		font-size: var(--text-sm);
@@ -208,7 +224,7 @@
 	}
 
 	.locate {
-		padding-block: var(--space-5);
+		padding-block: 0 var(--space-4);
 	}
 
 	.locate button {
@@ -269,6 +285,20 @@
 		font-size: var(--text-sm);
 		color: var(--ink-soft);
 		text-align: right;
+	}
+
+	/* On a phone a long council name wrapped into a right-aligned block beside
+	   the beach name, so the place and distance drop to their own line. */
+	@media (max-width: 540px) {
+		.results a {
+			grid-template-columns: auto 1fr;
+			row-gap: 0;
+		}
+
+		.results .meta {
+			grid-column: 2;
+			text-align: left;
+		}
 	}
 
 	.dot {

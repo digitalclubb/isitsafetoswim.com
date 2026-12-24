@@ -67,7 +67,20 @@
 
 			// biome-ignore lint: style spec assembled dynamically.
 			const sources: any = {
-				beaches: { type: 'geojson', data: collection(), cluster: true, clusterRadius: 44, clusterMaxZoom: 9 }
+				beaches: {
+					type: 'geojson',
+					data: collection(),
+					cluster: true,
+					clusterRadius: 44,
+					clusterMaxZoom: 9,
+					// Per-verdict counts, so a cluster can be coloured by what is in it
+					// rather than a neutral grey that read as "no verdict".
+					clusterProperties: {
+						yes: ['+', ['case', ['==', ['get', 'verdict'], 'yes'], 1, 0]],
+						caution: ['+', ['case', ['==', ['get', 'verdict'], 'caution'], 1, 0]],
+						no: ['+', ['case', ['==', ['get', 'verdict'], 'no'], 1, 0]]
+					}
+				}
 			};
 			// biome-ignore lint: layer list assembled dynamically.
 			const base: any[] = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef1ec' } }];
@@ -83,11 +96,23 @@
 					type: 'circle',
 					source: 'beaches',
 					filter: ['has', 'point_count'],
+					// Filled by the verdict most of its beaches carry, ties going to the
+					// worse one, and ringed in red when any of them is No, so a single
+					// No is never hidden inside a green cluster.
 					paint: {
-						'circle-color': '#c2cabb',
-						'circle-opacity': 0.9,
-						'circle-stroke-width': 1,
-						'circle-stroke-color': '#fbfaf6',
+						'circle-color': [
+							'case',
+							['==', ['+', ['get', 'yes'], ['get', 'caution'], ['get', 'no']], 0],
+							UNKNOWN_HEX,
+							['all', ['>=', ['get', 'no'], ['get', 'yes']], ['>=', ['get', 'no'], ['get', 'caution']]],
+							verdictHex('no'),
+							['>=', ['get', 'caution'], ['get', 'yes']],
+							verdictHex('caution'),
+							verdictHex('yes')
+						],
+						'circle-opacity': 1,
+						'circle-stroke-width': ['case', ['>', ['get', 'no'], 0], 3, 1.5],
+						'circle-stroke-color': ['case', ['>', ['get', 'no'], 0], verdictHex('no'), '#fbfaf6'],
 						'circle-radius': ['step', ['get', 'point_count'], 14, 25, 20, 75, 28]
 					}
 				},
@@ -226,7 +251,7 @@
 <div
 	class="map"
 	bind:this={container}
-	aria-label="Map of UK bathing waters coloured by today's verdict. The list below gives the nearest safe beaches."
+	aria-label="Map of UK bathing waters coloured by today's verdict."
 ></div>
 
 <style>
