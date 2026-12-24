@@ -111,6 +111,8 @@ In `src/lib/verdict/engine.ts`. Tuned via tests. Change with care.
 | `RECENT_WINDOW_HOURS` | 48 | Anything older drops out of the verdict |
 | `HEAVY_RAIN_MM` | 15 | 24h rainfall → Caution (only when the site is `rainImpacted`) |
 | `NOTICEABLE_RAIN_MM` | 8 | 24h rainfall → mentioned but neutral |
+| `ONGOING_UNCONFIRMED_DAYS` | 7 | A discharge the feed has called ongoing for longer → Caution, not No (feeds send no heartbeat, so a stuck monitor looks like a long spill) |
+| `ONGOING_IGNORED_DAYS` | 28 | Longer still → a neutral dated factor only, never a verdict. The Yes reason then says "no confirmed sewage discharge", never "no sewage" |
 
 The latest sample is assessed on both E. coli and intestinal enterococci, taking the worse of the two, against `SAMPLE_THRESHOLDS` which differ by water type (cfu/100ml):
 

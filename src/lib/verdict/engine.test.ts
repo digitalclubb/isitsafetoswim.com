@@ -1033,11 +1033,42 @@ describe('evaluateVerdict long-running discharge reports', () => {
 	it('cautions rather than says No when the feed has reported it for over a week', () => {
 		const result = evaluateVerdict({
 			...base,
-			recentDischarges: [discharge('2025-11-28T10:00:00Z')]
+			recentDischarges: [discharge('2026-01-01T10:00:00Z')]
 		});
 		expect(result.verdict).toBe('caution');
-		expect(result.reason).toMatch(/since 28 November 2025/);
+		expect(result.reason).toMatch(/since 1 January 2026/);
 		expect(result.factors[0].label).toBe('Discharge reported, not updated');
+	});
+
+	it('stops counting a report that has not moved in over four weeks', () => {
+		const result = evaluateVerdict({
+			...base,
+			recentDischarges: [discharge('2025-12-01T10:00:00Z')]
+		});
+		expect(result.verdict).toBe('yes');
+		expect(result.reason).toMatch(/no confirmed sewage discharge nearby/);
+		const row = result.factors.find((f) => f.label === 'Discharge reported, not updated');
+		expect(row?.weight).toBe('neutral');
+		expect(row?.value).toMatch(/since 1 December 2025/);
+	});
+
+	it('qualifies an in-season Yes beside a report too old to count', () => {
+		const result = evaluateVerdict({
+			...base,
+			recentDischarges: [discharge('2026-06-01T10:00:00Z')],
+			now: new Date('2026-07-15T10:00:00Z')
+		});
+		expect(result.verdict).toBe('yes');
+		expect(result.reason).toMatch(/no confirmed sewage discharge in the last 48 hours/);
+	});
+
+	it('still cautions on a stuck report inside four weeks beside an older one', () => {
+		const result = evaluateVerdict({
+			...base,
+			recentDischarges: [discharge('2025-11-01T10:00:00Z'), discharge('2026-01-02T10:00:00Z')]
+		});
+		expect(result.verdict).toBe('caution');
+		expect(result.reason).toMatch(/since 2 January 2026/);
 	});
 
 	it('lets a confirmed discharge outrank a stuck one', () => {

@@ -73,14 +73,32 @@ const NOTICEABLE_RAIN_MM = 8;
  */
 export const ONGOING_UNCONFIRMED_DAYS = 7;
 
+/**
+ * Past this the stuck report stops moving the verdict at all, the same window
+ * after which a sample stops deciding it. It still shows as a dated factor and
+ * in the discharge list. Brighton Central, rated Excellent, read Caution from
+ * October to December on SWS00007's unmoved "Start", and a verdict that cries
+ * wolf for a season teaches readers to ignore the real ones.
+ */
+export const ONGOING_IGNORED_DAYS = 28;
+
+function ongoingAgeHours(d: { ongoing: boolean; startedAt: string }, now: Date): number | null {
+	return d.ongoing ? hoursSince(d.startedAt, now) : null;
+}
+
 /** A discharge the feed calls ongoing that started too long ago to take on trust. */
 export function isUnconfirmedOngoing(
 	d: { ongoing: boolean; startedAt: string },
 	now: Date = new Date()
 ): boolean {
-	if (!d.ongoing) return false;
-	const age = hoursSince(d.startedAt, now);
+	const age = ongoingAgeHours(d, now);
 	return age !== null && age > ONGOING_UNCONFIRMED_DAYS * 24;
+}
+
+/** A stuck report so old it no longer counts towards the verdict. */
+function isIgnoredOngoing(d: { ongoing: boolean; startedAt: string }, now: Date): boolean {
+	const age = ongoingAgeHours(d, now);
+	return age !== null && age > ONGOING_IGNORED_DAYS * 24;
 }
 
 /**
@@ -281,9 +299,11 @@ export function evaluateVerdict(
 	const riskForecast = inSeason ? inputs.riskForecast : null;
 
 	const ongoing = ongoingNearby(recentDischarges, DISTANCE_RELEVANT_M, now);
-	const unconfirmed = recentDischarges.find(
+	const stuck = recentDischarges.filter(
 		(d) => isUnconfirmedOngoing(d, now) && d.distanceMetres <= DISTANCE_RELEVANT_M
 	);
+	const unconfirmed = stuck.find((d) => !isIgnoredOngoing(d, now));
+	const ignored = unconfirmed ? undefined : stuck[0];
 	const justFinished = recentNearby(
 		recentDischarges.filter((d) => !d.ongoing),
 		DISTANCE_RELEVANT_M,
@@ -488,6 +508,13 @@ export function evaluateVerdict(
 			weight: 'negative'
 		});
 	}
+	if (ignored) {
+		factors.push({
+			label: 'Discharge reported, not updated',
+			value: `${fmtKm(ignored.distanceMetres)} away, since ${londonFullDate(ignored.startedAt)}, too old to count`,
+			weight: 'neutral'
+		});
+	}
 	if (riskForecast?.riskLevel === 'increased') {
 		cautions.push('Pollution risk is raised today.');
 		factors.push({
@@ -573,10 +600,8 @@ export function evaluateVerdict(
 			: inputs.hasDischargeFeed === false
 				? `Rated ${classification} in the latest annual classification.`
 				: inSeason
-					? classification === 'Excellent'
-						? 'Excellent water quality and no sewage in the last 48 hours.'
-						: 'Good water quality and no sewage in the last 48 hours.'
-					: `Rated ${classification} and no sewage discharged nearby in the last 48 hours.`;
+					? `${classification === 'Excellent' ? 'Excellent' : 'Good'} water quality and no ${ignored ? 'confirmed sewage discharge' : 'sewage'} in the last 48 hours.`
+					: `Rated ${classification} and no ${ignored ? 'confirmed sewage discharge nearby' : 'sewage discharged nearby'} in the last 48 hours.`;
 	return {
 		verdict: 'yes',
 		headline: 'Yes.',
