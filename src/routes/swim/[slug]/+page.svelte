@@ -6,6 +6,7 @@
 	import FactorList from '#lib/components/FactorList.svelte';
 	import LocationCard from '#lib/components/LocationCard.svelte';
 	import SampleHistory from '#lib/components/SampleHistory.svelte';
+	import SaveButton from '#lib/components/SaveButton.svelte';
 	import SampleSummary from '#lib/components/SampleSummary.svelte';
 	import SpillHistory from '#lib/components/SpillHistory.svelte';
 	import SupportNote from '#lib/components/SupportNote.svelte';
@@ -292,6 +293,8 @@
 			region={location.region}
 			{seaTemperatureC}
 		/>
+
+		<SaveButton id={location.id} />
 
 		<section class="block" aria-labelledby="why">
 			<h2 id="why">Why this verdict</h2>

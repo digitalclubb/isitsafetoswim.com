@@ -2,7 +2,9 @@
 	import LocationCard from '#lib/components/LocationCard.svelte';
 	import NearMeButton from '#lib/components/NearMeButton.svelte';
 	import SearchBox from '#lib/components/SearchBox.svelte';
+	import { onMount } from 'svelte';
 	import { today } from '#lib/map/today.svelte.ts';
+	import { loadSaved, saved } from '#lib/saved/saved.svelte.ts';
 	import { safeJsonLd } from '#lib/seo/jsonLd.ts';
 	import type { PageData } from './$types';
 
@@ -10,6 +12,13 @@
 
 	// Prerendered, so the cards only gain today's verdict after hydration.
 	let showingVerdicts = $derived(data.featured.some((l) => today.colours[l.id]));
+
+	// Read from this browser after hydration. An id the catalogue no longer
+	// holds (a de-designated site) is skipped rather than shown as a dead card.
+	onMount(loadSaved);
+	let byId = $derived(new Map(data.searchIndex.map((l) => [l.id, l])));
+	let yours = $derived(saved.ids.flatMap((id) => byId.get(id) ?? []));
+	let showingYourVerdicts = $derived(yours.some((l) => today.colours[l.id]));
 
 	const structuredData = [
 		{
@@ -85,6 +94,26 @@
 		</p>
 	</div>
 </section>
+
+{#if yours.length > 0}
+	<section class="block container" aria-labelledby="yours">
+		<div class="block-head">
+			<h2 id="yours">Your beaches</h2>
+			<p class="muted">
+				{#if showingYourVerdicts}
+					Today's verdict for the bathing waters you saved in this browser.
+				{:else}
+					The bathing waters you saved in this browser. Open one for today's verdict.
+				{/if}
+			</p>
+		</div>
+		<div class="card-grid">
+			{#each yours as loc (loc.id)}
+				<LocationCard location={loc} />
+			{/each}
+		</div>
+	</section>
+{/if}
 
 <section class="block container">
 	<div class="block-head">

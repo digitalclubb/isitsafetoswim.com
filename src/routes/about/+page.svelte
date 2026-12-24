@@ -119,6 +119,10 @@
 			it into coordinates, and "Use my location" rounds your position to about 110 metres before
 			it is used at all.
 		</p>
+		<p>
+			Saving a bathing water keeps it in your own browser's storage so it can be shown on the
+			homepage. The list never leaves your device, and clearing your browsing data removes it.
+		</p>
 	</section>
 
 	<SupportNote variant="full" />
