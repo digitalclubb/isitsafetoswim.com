@@ -306,57 +306,6 @@
 			{/key}
 		</section>
 
-		<section class="block" aria-labelledby="alerts">
-			<h2 id="alerts">
-				{live.verdict.verdict === 'no' ? 'Get an email when this clears' : 'Get an email if it turns to No'}
-			</h2>
-			<AlertSignup id={location.id} name={location.name} />
-		</section>
-
-		{#if !inSeason}
-			<section class="block" aria-labelledby="out-of-season">
-				<h2 id="out-of-season" class="muted-h">Out of season</h2>
-				<p class="muted">
-					{#if liveSignals || location.country === 'Scotland'}
-						Weekly sampling and the daily pollution-risk forecast pause on {season.closes}
-						and resume on {season.opens}.
-					{:else}
-						Weekly sampling pauses on {season.closes} and resumes on {season.opens}.
-					{/if}
-					{#if liveSignals}
-						This verdict rests on the annual classification, live storm-overflow data and
-						rainfall in the last 24 hours.
-					{:else if location.country === 'Scotland'}
-						This verdict rests on the annual classification. SEPA's daily prediction runs
-						only during the season and only at the beaches with an electronic sign.
-					{:else}
-						DAERA publishes no annual classification, so out of season this page has only
-						its last weekly reading, shown with the date it was taken.
-					{/if}
-				</p>
-				{#if liveSignals}
-					<p class="muted">
-						Storm overflows are driven by rain, so they spill more in autumn and winter than
-						in summer. <a href="/spills">See every spill happening now across the UK</a>.
-					</p>
-				{/if}
-			</section>
-		{/if}
-
-		{#if seaTemperatureC != null}
-			<section class="block" aria-labelledby="temperature">
-				<h2 id="temperature" class="muted-h">Water temperature</h2>
-				<WaterTemperature celsius={seaTemperatureC} week={live.seaTemperatureWeek} />
-			</section>
-		{/if}
-
-		{#if tide}
-			<section class="block" aria-labelledby="tide">
-				<h2 id="tide" class="muted-h">Tide</h2>
-				<TideTimes {tide} />
-			</section>
-		{/if}
-
 		{#if coverage !== 'full' && coverage !== 'quiet'}
 			<section
 				class="block"
@@ -454,13 +403,68 @@
 						{#if inSeason}
 							The regulator samples weekly during the bathing season.
 						{:else}
-							This is the most recent reading. Sampling resumes on 15 May.
+							This is the most recent reading. Sampling resumes on {season.opens}.
 						{/if}
 						E. coli and intestinal enterococci are the indicator organisms used in the
 						official classification.
 					</p>
 				</section>
 			{/if}
+		{/if}
+
+		{#if !inSeason}
+			<section class="block" aria-labelledby="out-of-season">
+				<h2 id="out-of-season" class="muted-h">Out of season</h2>
+				<p class="muted">
+					{#if liveSignals || location.country === 'Scotland'}
+						Weekly sampling and the daily pollution-risk forecast pause on {season.closes}
+						and resume on {season.opens}.
+					{:else}
+						Weekly sampling pauses on {season.closes} and resumes on {season.opens}.
+					{/if}
+					{#if liveSignals}
+						This verdict rests on the annual classification, live storm-overflow data and
+						rainfall in the last 24 hours.
+					{:else if location.country === 'Scotland'}
+						This verdict rests on the annual classification. SEPA's daily prediction runs
+						only during the season and only at the beaches with an electronic sign.
+					{:else}
+						DAERA publishes no annual classification, so out of season this page has only
+						its last weekly reading, shown with the date it was taken.
+					{/if}
+				</p>
+				{#if liveSignals}
+					<p class="muted">
+						Storm overflows are driven by rain, so they spill more in autumn and winter than
+						in summer.
+						<!-- The discharge list above already carries this link. -->
+						{#if !(coverage === 'full' && live.recentDischarges.length > 0)}
+							<a href="/spills">See every spill happening now across the UK</a>.
+						{/if}
+					</p>
+				{/if}
+			</section>
+		{/if}
+
+		<section class="block" aria-labelledby="alerts">
+			<h2 id="alerts">
+				{live.verdict.verdict === 'no' ? 'Get an email when this clears' : 'Get an email if it turns to No'}
+			</h2>
+			<AlertSignup id={location.id} name={location.name} />
+		</section>
+
+		{#if seaTemperatureC != null}
+			<section class="block" aria-labelledby="temperature">
+				<h2 id="temperature" class="muted-h">Water temperature</h2>
+				<WaterTemperature celsius={seaTemperatureC} week={live.seaTemperatureWeek} />
+			</section>
+		{/if}
+
+		{#if tide}
+			<section class="block" aria-labelledby="tide">
+				<h2 id="tide" class="muted-h">Tide</h2>
+				<TideTimes {tide} />
+			</section>
 		{/if}
 
 		{#if history.length > 1}
