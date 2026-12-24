@@ -19,7 +19,8 @@
 		userLocation?: { lat: number; lon: number } | null;
 	} = $props();
 
-	// The UK basemap is served from static/uk.pmtiles by default. Override with
+	// The UK basemap is served at /uk.pmtiles by default (static/basemap/uk.pmtiles,
+	// sliced into ranges by src/routes/uk.pmtiles). Override with
 	// PUBLIC_BASEMAP_URL to point at a hosted file instead. Until the file exists
 	// the request 404s harmlessly and the pins render on a plain background.
 	const basemapUrl = PUBLIC_BASEMAP_URL ?? '/uk.pmtiles';

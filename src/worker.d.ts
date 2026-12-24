@@ -44,6 +44,7 @@ declare module 'cloudflare:workers' {
 		ALERTS_KV: KV;
 		EMAIL: SendEmail;
 		ALERT_SIGNUP_LIMIT: RateLimit;
+		ASSETS: { fetch(request: Request): Promise<Response> };
 	};
 	export function waitUntil(promise: Promise<unknown>): void;
 }
