@@ -1,5 +1,5 @@
 <script lang="ts">
-	import LocationCard from '#lib/components/LocationCard.svelte';
+	import LocationRows from '#lib/components/LocationRows.svelte';
 	import { RATED_TIERS } from '#lib/data/rating.ts';
 	import type { Classification } from '#lib/data/types.ts';
 	import { safeJsonLd } from '#lib/seo/jsonLd.ts';
@@ -139,28 +139,21 @@
 
 		<p class="more"><a href="/map">See the live UK beach map →</a></p>
 
-		{#if data.cleanest.length > 0}
-			<section class="block" aria-labelledby="cleanest">
-				<h2 id="cleanest">{data.classified ? 'Top rated' : 'Best recent readings'}</h2>
-				<p class="muted">
-					A selection rated Excellent or Good in the regulator's latest annual classification.
-					Open any beach for today's live verdict.
-				</p>
-				<div class="card-grid">
-					{#each data.cleanest as loc (loc.slug)}
-						<LocationCard location={loc} />
-					{/each}
-				</div>
-			</section>
-		{/if}
-
+		<!-- The ranked list is the cleanest-first list. A separate "Top rated"
+		     block was its first six rows again, straight above it. -->
 		<section class="block" aria-labelledby="all">
-			<h2 id="all">Every bathing water in {place.name}</h2>
-			<div class="card-grid">
-				{#each data.ranked as loc (loc.slug)}
-					<LocationCard location={loc} />
-				{/each}
-			</div>
+			<h2 id="all">
+				Every bathing water in {place.name}, {data.classified
+					? 'cleanest first'
+					: 'best recent reading first'}
+			</h2>
+			<p class="muted">
+				{data.classified
+					? "Ranked by the regulator's latest annual classification."
+					: "Ordered by the regulator's most recent weekly reading."} Open any beach for today's
+				live verdict.
+			</p>
+			<LocationRows locations={data.ranked} showRating hideRegion={place.name} />
 		</section>
 
 		{#if data.childRegions.length > 0}
@@ -257,12 +250,6 @@
 	.muted {
 		color: var(--ink-soft);
 		margin: 0 0 var(--space-4);
-	}
-
-	.card-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-		gap: var(--space-4);
 	}
 
 	.areas {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import LocationCard from '#lib/components/LocationCard.svelte';
+	import LocationRows from '#lib/components/LocationRows.svelte';
 	import { safeJsonLd } from '#lib/seo/jsonLd.ts';
 	import { joinList } from '#lib/util/text.ts';
 	import type { PageData } from './$types';
@@ -105,17 +105,28 @@
 
 		<p class="more"><a href="/map">See the live UK beach map →</a></p>
 
+		{#if data.byCountry.length > 1}
+			<nav class="jump" aria-label="Jump to a country">
+				<ul>
+					{#each data.byCountry as group (group.country)}
+						<li>
+							<a href={`#${anchorId(group.country)}`}>{group.country}</a>
+							<span class="tally"
+								>{group.locations.length}<span class="sr-only"> bathing waters</span></span
+							>
+						</li>
+					{/each}
+				</ul>
+			</nav>
+		{/if}
+
 		{#each data.byCountry as group (group.country)}
 			<section class="block" aria-labelledby={anchorId(group.country)}>
 				<h2 id={anchorId(group.country)}>
 					{group.country}
 					<span class="tally">{group.locations.length}</span>
 				</h2>
-				<div class="card-grid">
-					{#each group.locations as loc (loc.slug)}
-						<LocationCard location={loc} />
-					{/each}
-				</div>
+				<LocationRows locations={group.locations} />
 			</section>
 		{/each}
 
@@ -228,17 +239,26 @@
 		gap: var(--space-3);
 	}
 
+	.jump ul {
+		list-style: none;
+		margin: var(--space-5) 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
+	}
+
+	.jump a {
+		display: inline-block;
+		padding-block: var(--space-2);
+		font-weight: 600;
+	}
+
 	.tally {
 		font-family: var(--font-sans);
 		font-size: var(--text-xs);
 		letter-spacing: 0.1em;
 		color: var(--ink-soft);
-	}
-
-	.card-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-		gap: var(--space-4);
 	}
 
 	.areas {
